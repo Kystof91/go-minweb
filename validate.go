@@ -9,13 +9,13 @@ import (
 	"strings"
 )
 
-// ValidationError — одна ошибка по полю.
+// ValidationError is a single field error.
 type ValidationError struct {
 	Field   string `json:"field"`
 	Message string `json:"message"`
 }
 
-// ValidationErrors — список ошибок валидации (удобно отдавать в JSON).
+// ValidationErrors is a list of field errors (e.g. for JSON response).
 type ValidationErrors []ValidationError
 
 func (v ValidationErrors) Error() string {
@@ -31,8 +31,7 @@ func (v ValidationErrors) Error() string {
 	return b.String()
 }
 
-// BindJSON декодирует body в v и провалидирует по тегу `web`.
-// Теги: required, min=N, max=N (для чисел и длины строк), minlen=N, maxlen=N.
+// BindJSON decodes the request body into v and runs web-tag validation.
 func BindJSON(r *http.Request, v any) error {
 	if r.Body == nil {
 		return errors.New("request body is empty")
@@ -45,7 +44,7 @@ func BindJSON(r *http.Request, v any) error {
 	return ValidateStruct(v)
 }
 
-// ValidateStruct проверяет структуру по тегам `web`.
+// ValidateStruct validates the struct using web tags.
 func ValidateStruct(v any) error {
 	val := reflect.ValueOf(v)
 	if val.Kind() == reflect.Ptr {

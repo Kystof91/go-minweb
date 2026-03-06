@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// RequestIDMiddleware добавляет в контекст уникальный ID запроса (X-Request-ID или генерирует).
+// RequestIDMiddleware sets a unique request ID in context and X-Request-ID header.
 func RequestIDMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := r.Header.Get("X-Request-ID")
@@ -22,7 +22,7 @@ func RequestIDMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-// Logger логирует метод, путь, remote addr и время обработки.
+// Logger logs method, path, remote addr and duration.
 func Logger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
@@ -33,7 +33,7 @@ func Logger(next http.Handler) http.Handler {
 	})
 }
 
-// Recoverer ловит panic и возвращает 500 вместо падения процесса.
+// Recoverer catches panics and returns 500 instead of crashing.
 func Recoverer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
@@ -46,8 +46,7 @@ func Recoverer(next http.Handler) http.Handler {
 	})
 }
 
-// Timeout ограничивает время выполнения handler'а; по истечении контекст отменяется.
-// При d <= 0 таймаут не устанавливается.
+// Timeout limits request duration; context is cancelled after d. No timeout if d <= 0.
 func Timeout(d time.Duration) func(http.Handler) http.Handler {
 	if d <= 0 {
 		return func(next http.Handler) http.Handler { return next }

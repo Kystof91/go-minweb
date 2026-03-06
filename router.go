@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Router — роутер поверх net/http с path-параметрами и middleware.
+// Router is an HTTP router on top of net/http with path params and middleware.
 type Router struct {
 	middleware []func(http.Handler) http.Handler
 	routes     []*route
@@ -21,7 +21,7 @@ type route struct {
 	handler http.Handler
 }
 
-// NewRouter создаёт новый роутер. 100% совместим с http.Handler.
+// NewRouter returns a new router. Implements http.Handler.
 func NewRouter() *Router {
 	return &Router{
 		middleware: nil,
@@ -31,12 +31,12 @@ func NewRouter() *Router {
 	}
 }
 
-// Use добавляет middleware для всех маршрутов этого роутера.
+// Use appends middleware for all routes on this router.
 func (r *Router) Use(m ...func(http.Handler) http.Handler) {
 	r.middleware = append(r.middleware, m...)
 }
 
-// Group создаёт группу с общим префиксом и опциональными middleware.
+// Group defines a group with a path prefix and optional middleware.
 func (r *Router) Group(prefix string, fn func(*Router), mw ...func(http.Handler) http.Handler) {
 	sub := &Router{
 		middleware: append([]func(http.Handler) http.Handler{}, r.middleware...),
@@ -49,7 +49,7 @@ func (r *Router) Group(prefix string, fn func(*Router), mw ...func(http.Handler)
 	r.routes = sub.routes
 }
 
-// Route монтирует подроутер по префиксу.
+// Route mounts a sub-router under the given path prefix.
 func (r *Router) Route(pattern string, fn func(*Router)) {
 	sub := &Router{
 		middleware: append([]func(http.Handler) http.Handler{}, r.middleware...),
@@ -89,7 +89,7 @@ func contextWithParams(ctx context.Context, params map[string]string) context.Co
 	return context.WithValue(ctx, paramKey{}, params)
 }
 
-// match проверяет path против parts шаблона и возвращает параметры.
+// matchRoute checks path against pattern parts and returns params.
 func matchRoute(patternParts []string, path string) map[string]string {
 	pathParts := strings.Split(strings.Trim(path, "/"), "/")
 	if path == "/" || path == "" {
@@ -109,7 +109,7 @@ func matchRoute(patternParts []string, path string) map[string]string {
 	return params
 }
 
-// Param возвращает path-параметр по имени (из контекста запроса).
+// Param returns the path parameter by name from the request context.
 func Param(r *http.Request, name string) string {
 	params := paramsFromContext(r.Context())
 	return params[name]
@@ -128,52 +128,52 @@ func (r *Router) findHandler(method, path string) (http.Handler, map[string]stri
 	return nil, nil
 }
 
-// Handle регистрирует handler для любого метода.
+// Handle registers a handler for any HTTP method.
 func (r *Router) Handle(pattern string, h http.Handler) {
 	r.addRoute("", pattern, h)
 }
 
-// HandleFunc регистрирует handler для любого метода.
+// HandleFunc registers a handler function for any method.
 func (r *Router) HandleFunc(pattern string, fn func(http.ResponseWriter, *http.Request)) {
 	r.Handle(pattern, http.HandlerFunc(fn))
 }
 
-// Get регистрирует GET handler.
+// Get registers a GET handler.
 func (r *Router) Get(pattern string, h http.Handler) {
 	r.addRoute(http.MethodGet, pattern, h)
 }
 
-// GetFunc регистрирует GET handler из функции.
+// GetFunc registers a GET handler from a function.
 func (r *Router) GetFunc(pattern string, fn func(http.ResponseWriter, *http.Request)) {
 	r.Get(pattern, http.HandlerFunc(fn))
 }
 
-// Post регистрирует POST handler.
+// Post registers a POST handler.
 func (r *Router) Post(pattern string, h http.Handler) {
 	r.addRoute(http.MethodPost, pattern, h)
 }
 
-// PostFunc регистрирует POST handler из функции.
+// PostFunc registers a POST handler from a function.
 func (r *Router) PostFunc(pattern string, fn func(http.ResponseWriter, *http.Request)) {
 	r.Post(pattern, http.HandlerFunc(fn))
 }
 
-// Put регистрирует PUT handler.
+// Put registers a PUT handler.
 func (r *Router) Put(pattern string, h http.Handler) {
 	r.addRoute(http.MethodPut, pattern, h)
 }
 
-// Delete регистрирует DELETE handler.
+// Delete registers a DELETE handler.
 func (r *Router) Delete(pattern string, h http.Handler) {
 	r.addRoute(http.MethodDelete, pattern, h)
 }
 
-// Patch регистрирует PATCH handler.
+// Patch registers a PATCH handler.
 func (r *Router) Patch(pattern string, h http.Handler) {
 	r.addRoute(http.MethodPatch, pattern, h)
 }
 
-// ServeHTTP реализует http.Handler.
+// ServeHTTP implements http.Handler.
 func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	h, params := r.findHandler(req.Method, req.URL.Path)
 	if h == nil {
@@ -190,7 +190,7 @@ func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	chain.ServeHTTP(w, req)
 }
 
-// NotFound задаёт handler для 404.
+// NotFound sets the handler for 404 responses.
 func (r *Router) NotFound(h http.Handler) {
 	r.notFound = h
 }

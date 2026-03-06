@@ -96,6 +96,8 @@ r.Route("/api", func(r *web.Router) {
 
 So `/api/ping` and `/api/users/1` are handled there.
 
+Routes are matched in the order you register them. Put fixed paths (e.g. `/users/me`) before parametric ones (e.g. `/users/:id`), or the param route will take the request.
+
 ### Middleware
 
 Call `r.Use(middleware1, middleware2)`. Order is the order they run before your handler.
@@ -153,20 +155,27 @@ curl -X POST http://localhost:8080/users -H "Content-Type: application/json" -d 
 
 Example code: [cmd/example/main.go](cmd/example/main.go).
 
+### Tests
+
+From the repo root: `go test ./...`
+
 ### Repo layout
 
 ```
 go-minweb/
 ├── go.mod
-├── context.go    # RequestID, User, Values
-├── middleware.go # RequestIDMiddleware, Logger, Recoverer, Timeout
-├── router.go     # Router, Get/Post/…, Route, Param
-├── validate.go   # BindJSON, web tag rules
+├── doc.go
+├── context.go
+├── middleware.go
+├── router.go
+├── router_test.go
+├── validate.go
+├── validate_test.go
 └── cmd/example/
     └── main.go
 ```
 
-The router implements `http.Handler`; any `net/http`-compatible middleware works.
+The router implements `http.Handler`. Any `net/http`-compatible middleware works.
 
 ### License
 
@@ -258,6 +267,8 @@ r.Route("/api", func(r *web.Router) {
 
 Обрабатываются `/api/ping` и `/api/users/1`.
 
+Маршруты проверяются в порядке регистрации. Фиксированные пути (например `/users/me`) регистрируйте выше параметрических (`/users/:id`), иначе запрос заберёт параметрический маршрут.
+
 ### Middleware
 
 Пишете `r.Use(middleware1, middleware2)`. Порядок вызова — как перечислено, до вашего обработчика.
@@ -315,20 +326,27 @@ curl -X POST http://localhost:8080/users -H "Content-Type: application/json" -d 
 
 Код примера: [cmd/example/main.go](cmd/example/main.go).
 
+### Тесты
+
+Из корня репозитория: `go test ./...`
+
 ### Структура репозитория
 
 ```
 go-minweb/
 ├── go.mod
-├── context.go    # RequestID, User, Values
-├── middleware.go # RequestIDMiddleware, Logger, Recoverer, Timeout
-├── router.go     # Router, Get/Post/…, Route, Param
-├── validate.go   # BindJSON, правила тега web
+├── doc.go
+├── context.go
+├── middleware.go
+├── router.go
+├── router_test.go
+├── validate.go
+├── validate_test.go
 └── cmd/example/
     └── main.go
 ```
 
-Роутер реализует `http.Handler`; подойдёт любой middleware, совместимый с `net/http`.
+Роутер реализует `http.Handler`. Подойдёт любой middleware, совместимый с `net/http`.
 
 ### Лицензия
 

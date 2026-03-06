@@ -13,17 +13,15 @@ import (
 func main() {
 	r := web.NewRouter()
 
-	// Базовый стек middleware
 	r.Use(web.RequestIDMiddleware)
 	r.Use(web.Logger)
 	r.Use(web.Recoverer)
-	r.Use(web.Timeout(0)) // 0 = без таймаута; в проде: web.Timeout(30*time.Second)
+	r.Use(web.Timeout(0))
 
 	r.Get("/", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		w.Write([]byte("welcome, request id: " + web.RequestID(req.Context())))
 	}))
 
-	// REST-подобные маршруты с path-параметром
 	r.Route("/users", func(r *web.Router) {
 		r.GetFunc("/", listUsers)
 		r.GetFunc("/:id", getUser)

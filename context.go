@@ -2,8 +2,7 @@ package web
 
 import "context"
 
-// Ключи стандартного контекста запроса.
-// Middleware и handlers могут опираться на один контракт.
+// Context keys for request-scoped values. Middleware and handlers use the same contract.
 type contextKey int
 
 const (
@@ -12,42 +11,42 @@ const (
 	keyValues
 )
 
-// SetRequestID сохраняет ID запроса в контексте (для логов и трейсинга).
+// SetRequestID stores the request ID in context.
 func SetRequestID(ctx context.Context, id string) context.Context {
 	return context.WithValue(ctx, keyRequestID, id)
 }
 
-// RequestID возвращает ID запроса из контекста.
+// RequestID returns the request ID from context.
 func RequestID(ctx context.Context) string {
 	v, _ := ctx.Value(keyRequestID).(string)
 	return v
 }
 
-// User — тип пользователя в контексте (минимальный контракт).
+// User is the type stored in context after auth. Must have ID() string.
 type User interface {
 	ID() string
 }
 
-// SetUser сохраняет текущего пользователя в контексте (после auth middleware).
+// SetUser stores the current user in context (e.g. from auth middleware).
 func SetUser(ctx context.Context, u User) context.Context {
 	return context.WithValue(ctx, keyUser, u)
 }
 
-// UserFromContext возвращает пользователя из контекста.
+// UserFromContext returns the user from context.
 func UserFromContext(ctx context.Context) (User, bool) {
 	u, ok := ctx.Value(keyUser).(User)
 	return u, ok
 }
 
-// Values — произвольные данные запроса (для middleware и handlers).
+// Values holds arbitrary request-scoped key-value data.
 type Values map[string]any
 
-// SetValues сохраняет значения в контексте.
+// SetValues stores a Values map in context.
 func SetValues(ctx context.Context, m Values) context.Context {
 	return context.WithValue(ctx, keyValues, m)
 }
 
-// GetValue возвращает значение по ключу из контекста.
+// GetValue returns a value by key from context.
 func GetValue(ctx context.Context, key string) (any, bool) {
 	v, ok := ctx.Value(keyValues).(Values)
 	if !ok {
